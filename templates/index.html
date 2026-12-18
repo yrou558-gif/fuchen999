@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>府城手札 山海交會</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500&family=Noto+Serif+TC:wght@600;900&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#3b2a20;--bg:#f4ece0;--eco:#2b7a9a;--cul:#c8452f;--sk:#6b4a8c;--gold:#c99a2e;--mute:#7a6556;--rule:#c9b8a4}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.6 "Noto Sans TC",system-ui,sans-serif}
+h1,h2,h3,.serif{font-family:"Noto Serif TC",serif}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--cul);outline-offset:2px}
+header{background:#fbf6ee;border-bottom:2px solid var(--ink);padding:14px 28px;display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px}
+.brand{margin-right:auto;display:flex;align-items:baseline;gap:14px}
+.brand h1{margin:0;font-size:1.9rem;font-weight:900}
+.brand span{font:900 1.2rem "Noto Serif TC";color:var(--eco);letter-spacing:.12em}
+.meta{display:flex;align-items:center;gap:22px;font:600 1rem "Noto Serif TC"}
+.meta b{font-size:1.6rem;font-weight:900}
+.meter{display:inline-block;width:150px;height:12px;border:2px solid var(--ink);border-radius:8px;vertical-align:middle;margin:0 8px;overflow:hidden;background:#fff}
+.meter i{display:block;height:100%;background:var(--gold)}
+.hb{border:2px solid var(--ink);border-radius:12px;background:#fffdf8;padding:.55em 1.4em;font:700 1.05rem "Noto Serif TC";cursor:pointer;box-shadow:0 4px 0 rgba(59,42,32,.3)}
+.hb.dark{background:var(--ink);color:#fff}
+.hb:active{transform:translateY(2px);box-shadow:0 2px 0 rgba(59,42,32,.3)}
+.rule{background:var(--ink);color:#f4e7d2;text-align:center;padding:12px 16px;font:600 1.02rem "Noto Serif TC";display:flex;flex-wrap:wrap;justify-content:center;gap:8px 36px}
+#err{color:var(--cul);margin:8px 28px 0;min-height:1.4em}
+main{display:grid;grid-template-columns:340px 1fr 360px;gap:26px;padding:20px 28px;max-width:1700px;margin:auto}
+@media(max-width:1150px){main{grid-template-columns:1fr}}
+.sec{display:flex;align-items:center;gap:12px;font:900 1.25rem "Noto Serif TC";margin:0 0 14px}
+.sec::after{content:"";flex:1;border-top:2px dashed var(--rule)}
+.pl{background:#fffdf8;border:2px solid var(--ink);border-left:10px solid var(--c);border-radius:16px;padding:12px 16px;margin-bottom:16px}
+.pl.on{border:5px solid var(--c);padding:10px 14px}
+.pl h3{margin:0 0 8px;font-size:1.05rem;display:flex;align-items:center;gap:10px}
+.dot{width:24px;height:24px;border-radius:50%;background:var(--c);border:3px solid var(--ink);flex:none}
+.now{margin-left:auto;background:var(--cul);color:#fff;border-radius:20px;padding:0 12px;font:700 .82rem "Noto Sans TC"}
+.g{display:grid;grid-template-columns:2.4em 1fr 3.4em;gap:10px;align-items:center;margin:4px 0}
+.bar{height:14px;border:2px solid var(--ink);border-radius:8px;background:#fff;position:relative}
+.bar i{display:block;height:100%;border-radius:6px}
+.bar.eco i{background:var(--eco)}.bar.cul i{background:var(--cul)}
+.bar.eco::before{content:"5";position:absolute;left:25%;top:-12px;font-size:.62rem;color:var(--cul);line-height:1}
+.bar.eco::after{content:"";position:absolute;left:25%;top:-6px;bottom:-6px;border-left:2px solid var(--cul)}
+.val{font:900 1.5rem "Noto Serif TC";text-align:right;line-height:1}
+.val small{display:block;font:600 .72rem "Noto Sans TC";color:var(--eco)}
+.tot{display:flex;justify-content:space-between;align-items:center;margin-top:6px;font-size:.9rem}
+.badge{border:2px solid;border-radius:20px;padding:0 12px;font-size:.85rem}
+.badge.bad{color:var(--cul);border-color:var(--cul)}.badge.ok{color:#2e7d4f;border-color:#2e7d4f}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:14px}
+.steps div{border:2px solid var(--rule);border-radius:12px;padding:8px 14px;color:var(--mute);font:600 1rem "Noto Serif TC"}
+.steps .on{background:#f3e2b8;border-color:var(--ink);color:var(--ink)}
+.turn{display:flex;align-items:center;gap:14px;margin:0 0 14px;font:900 1.6rem "Noto Serif TC"}
+.turn .dot{width:36px;height:36px}
+.hand{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,220px));justify-content:start;gap:16px}
+.card{background:none;border:0;padding:0;cursor:pointer;display:block;border-radius:6%;transition:transform .12s}
+.card img,.mini img,.cimg{display:block;width:100%;height:auto;filter:drop-shadow(0 5px 0 rgba(59,42,32,.35));-webkit-user-drag:none;user-select:none}
+.card:hover{transform:translateY(-4px)}
+.card.sel{transform:translateY(-8px)}
+.card.sel img{filter:drop-shadow(0 0 2px var(--gold)) drop-shadow(0 0 2px var(--gold)) drop-shadow(0 0 5px var(--gold)) drop-shadow(0 8px 0 rgba(59,42,32,.35))}
+.pic{height:116px;background:#f7f0e7;border:2px solid var(--ink);border-radius:10px;display:grid;place-items:center}
+.pic svg{height:78%;fill:none;stroke:var(--ink);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.in{border:2px solid rgba(59,42,32,.55);border-radius:12px;padding:12px;height:100%;display:flex;flex-direction:column;gap:8px}
+.tag{align-self:flex-start;color:#fff;border-radius:20px;padding:0 12px;font:700 .85rem "Noto Sans TC"}
+.in p{margin:0;font-size:.88rem;color:var(--mute);line-height:1.65}
+.act{background:#fffdf8;border:3px solid var(--ink);border-radius:18px;padding:20px 26px;margin:22px 0;min-height:130px;display:flex;flex-wrap:wrap;align-items:center;gap:12px 14px;font:600 1.1rem "Noto Serif TC"}
+.act svg{width:42px;height:42px;fill:none;stroke:var(--ink);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.act .e{color:var(--eco)}.act .c{color:var(--cul)}.act .s{color:var(--sk)}
+.go{border:2px solid var(--ink);border-radius:12px;background:var(--ink);color:#fff;padding:.5em 1.4em;font:700 1.05rem "Noto Serif TC";cursor:pointer}
+.go.tg{background:var(--sk)}
+.terr{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,160px));gap:14px}
+.mini{display:block}
+.mini img{filter:drop-shadow(0 3px 0 rgba(59,42,32,.35))}
+.empty{color:var(--mute)}
+.evt{background:#f5e6bd;border:3px solid var(--ink);border-radius:18px;padding:7px;margin-bottom:26px}
+.evt .in{gap:6px;border-color:var(--gold)}
+.evt .tag{background:var(--gold)}
+.evt h3{margin:0;font-size:1.2rem}
+.evt .pic{height:84px}
+.pips{display:flex;align-items:center;gap:6px;font-size:.88rem;color:var(--mute)}
+.pips i{width:20px;height:20px;border:2px solid var(--ink);border-radius:50%;background:#fff}
+.pips i.f{background:var(--ink)}
+.log{list-style:none;margin:0;padding:0;display:grid;gap:10px;max-height:480px;overflow:auto}
+.log li{background:#f5e6bd;border:2px solid var(--ink);border-radius:12px;padding:8px 12px;font-size:.88rem}
+dialog{border:3px solid var(--ink);border-radius:18px;padding:24px;width:min(680px,92vw);background:#fffdf8;color:var(--ink)}
+dialog::backdrop{background:rgba(40,26,18,.65)}
+dialog h2{margin:0 0 8px;font-size:1.4rem}
+.tabs{display:flex;gap:8px;margin:12px 0;flex-wrap:wrap}
+.tabs button{border:2px solid var(--ink);border-radius:20px;background:#fff;padding:.2em 1em;cursor:pointer}
+.tabs button[aria-pressed=true]{background:var(--ink);color:#fff}
+.codex{max-height:55vh;overflow:auto;display:grid;gap:10px}
+.codex>div{display:grid;grid-template-columns:72px 1fr;gap:12px;align-items:center;border-bottom:1px dashed var(--rule);padding-bottom:8px}
+.codex .pic{height:60px}
+.codex.cards{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+.codex.cards>div{display:block;border:0;padding:0}
+.codex small{color:var(--mute)}
+.opt{display:flex;gap:8px;margin:14px 0}
+.opt label{border:2px solid var(--ink);border-radius:12px;padding:.4em 1.2em;cursor:pointer}
+.opt label:has(input:checked){background:var(--ink);color:#fff}
+.opt input{position:absolute;opacity:0}
+.opt label:has(input:focus-visible){outline:3px solid var(--cul)}
+.rank li{margin:6px 0}.out{color:var(--cul)}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><h1>府城手札</h1><span>山海交會</span></div>
+  <div class="meta">
+    <span>第 <b id="round">1</b> 輪</span>
+    <span>地景牌堆<span class="meter"><i id="fill"></i></span><b id="deck">0</b> 張</span>
+  </div>
+  <button class="hb" id="rulesBtn">玩法</button>
+  <button class="hb" id="codexBtn">卡牌圖鑑</button>
+  <button class="hb dark" id="newBtn">新遊戲</button>
+</header>
+<div class="rule"><span>🏆 勝利：總分 = 生態 + 文化 最高</span><span>⚠️ 結束時 生態 &lt; 5 直接失格</span><span>⏳ 地景牌堆抽光就結算</span></div>
+<p id="err" role="alert"></p>
+<main>
+  <aside>
+    <h2 class="sec">規劃師計分板</h2>
+    <div id="players"></div>
+  </aside>
+  <section>
+    <div class="steps" id="steps"></div>
+    <h2 class="turn" id="turn"></h2>
+    <div class="hand" id="hand"></div>
+    <div class="act" id="act"></div>
+    <h2 class="sec" id="terrTitle"></h2>
+    <div class="terr" id="terr"></div>
+  </section>
+  <aside>
+    <h2 class="sec">事件</h2>
+    <div class="evt" id="event"></div>
+    <h2 class="sec">府城日誌</h2>
+    <ul class="log" id="log"></ul>
+  </aside>
+</main>
+
+<dialog id="newDlg">
+  <h2>開始新遊戲</h2>
+  <p>選擇規劃師人數，大家輪流在同一個畫面上出牌。</p>
+  <form method="dialog" id="newForm">
+    <div class="opt" role="radiogroup" aria-label="玩家人數">
+      <label><input type="radio" name="n" value="2" checked>2 人</label>
+      <label><input type="radio" name="n" value="3">3 人</label>
+      <label><input type="radio" name="n" value="4">4 人</label>
+    </div>
+    <button class="go" value="ok">開始遊戲</button>
+    <button class="hb" value="cancel">取消</button>
+  </form>
+</dialog>
+
+<dialog id="rulesDlg">
+  <h2>玩法</h2>
+  <ol>
+    <li>輪到你時，從手牌選一張打出，出牌後自動補一張。</li>
+    <li>生態卡與文化卡會蓋在你的領地並改變分數；技能卡用來扣對手的分。</li>
+    <li>每位玩家都出過一張牌後，會翻開一張事件卡，影響全場。</li>
+    <li>牌堆抽光就結算：生態分低於 5 的玩家失格，其餘比「生態 + 文化」總分，最高者獲勝。</li>
+  </ol>
+  <button class="go" onclick="this.closest('dialog').close()">知道了</button>
+</dialog>
+
+<dialog id="turnDlg">
+  <div id="turnBody"></div>
+  <p><button class="go" id="turnOk"></button></p>
+</dialog>
+
+<dialog id="overDlg">
+  <h2 id="overTitle"></h2>
+  <ol class="rank" id="rank"></ol>
+  <p><button class="go" id="againBtn">再玩一場</button></p>
+</dialog>
+
+<dialog id="codexDlg">
+  <h2>卡牌圖鑑</h2>
+  <div class="tabs" id="tabs"></div>
+  <div class="codex" id="codexList"></div>
+  <p><button class="hb" id="codexClose">關閉</button></p>
+</dialog>
+
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const sign = n => (n > 0 ? "+" : "") + n;
+
+// ---- 卡牌圖示（64x64 線條圖）----
+const G = {
+bird:'<path d="M8 38c8 8 24 8 32-4l4-14c1-5 6-6 10-4l-9 8"/><path d="M22 46l-2 10M32 46l1 10"/><circle cx="46" cy="17" r="1"/>',
+salt:'<path d="M6 48l14-20 8 12 10-18 20 26z"/><path d="M6 56h52"/>',
+mangrove:'<path d="M32 8c-10 0-16 8-12 16 2 4 8 4 12 2 4 2 10 2 12-2 4-8-2-16-12-16z"/><path d="M32 26v14M32 40l-12 16M32 40l12 16M32 40v16"/>',
+dam:'<path d="M10 14h44l-6 38H16z"/><path d="M16 28q4-4 8 0t8 0 8 0 8 0M20 40q3-3 6 0t6 0 6 0 6 0"/>',
+plum:'<circle cx="32" cy="32" r="5"/><circle cx="32" cy="15" r="7"/><circle cx="48" cy="27" r="7"/><circle cx="42" cy="46" r="7"/><circle cx="22" cy="46" r="7"/><circle cx="16" cy="27" r="7"/>',
+lake:'<path d="M10 36l14-20 10 14 6-8 14 14"/><path d="M6 46q6-5 12 0t12 0 12 0 12 0M12 56q5-5 10 0t10 0 10 0 10 0"/>',
+lagoon:'<path d="M8 52q6-5 12 0t12 0 12 0 12 0"/><path d="M20 46V22M20 30l-7-8M20 36l7-8M38 46V12M38 24l-7-8M38 30l7-8"/>',
+farm:'<path d="M8 54h48M12 54V32l20-16 20 16v22"/><path d="M26 54V40h12v14"/>',
+fruit:'<path d="M32 20c-14 0-20 12-16 24 3 8 10 12 16 12s13-4 16-12c4-12-2-24-16-24z"/><path d="M32 20c0-6 4-10 10-10"/><circle cx="32" cy="40" r="6"/>',
+bamboo:'<path d="M20 8v48M32 8v48M44 8v48M15 22h10M15 40h10M27 18h10M27 36h10M39 24h10M39 44h10"/>',
+fossil:'<path d="M32 32a3 3 0 0 1 6 0 8 8 0 0 1-16 0 14 14 0 0 1 28 0 20 20 0 0 1-40 0"/>',
+lily:'<ellipse cx="32" cy="46" rx="24" ry="8"/><path d="M32 46l12-6M20 38c0-12 6-20 14-24 4 10 0 20-14 24z"/>',
+sprout:'<path d="M32 54V28M12 54h40"/><path d="M32 36c-10 0-14-6-14-14 10 0 14 4 14 14zM32 28c0-8 4-12 14-12 0 8-4 12-14 12z"/>',
+fort:'<path d="M10 54V28h8v-8h8v8h12v-8h8v8h8v26z"/><path d="M26 54V40a6 6 0 0 1 12 0v14"/>',
+hall:'<path d="M6 30l26-16 26 16z"/><path d="M14 30v22h36V30M6 54h52M26 52V40h12v12"/>',
+temple:'<path d="M6 26q26-14 52 0z"/><path d="M14 26v26M50 26v26M8 52h48M26 52V38h12v14"/>',
+museum:'<path d="M8 24l24-12 24 12z"/><path d="M14 28v20M26 28v20M38 28v20M50 28v20M8 52h48"/>',
+art:'<path d="M32 10C18 10 8 20 8 32s10 22 20 22c5 0 4-6 8-6h8c8 0 12-6 12-12 0-14-10-26-24-26z"/><circle cx="22" cy="28" r="3"/><circle cx="34" cy="20" r="3"/><circle cx="46" cy="28" r="3"/>',
+blueprint:'<rect x="10" y="14" width="44" height="36"/><path d="M10 26h44M24 14v36M36 34h12M36 42h8"/>',
+fireworks:'<path d="M32 8v14M32 42v14M8 32h14M42 32h14M15 15l9 9M40 40l9 9M49 15l-9 9M24 40l-9 9"/>',
+lantern:'<path d="M32 6v10"/><rect x="18" y="16" width="28" height="30" rx="12"/><path d="M18 31h28M26 46v10M38 46v10"/>',
+dept:'<path d="M16 56V12h32v44M10 56h44M24 20h6M34 20h6M24 30h6M34 30h6M24 40h6M34 40h6M28 56v-8h8v8"/>',
+baseball:'<circle cx="32" cy="32" r="22"/><path d="M16 14q10 18 0 36M48 14q-10 18 0 36"/>',
+crane:'<path d="M10 56h44M20 56V14h8v42M28 18l28 6M52 24v14"/><rect x="42" y="38" width="14" height="10"/>',
+barrel:'<rect x="18" y="14" width="28" height="40" rx="3"/><path d="M18 26h28M18 42h28M26 8h12"/>',
+trash:'<path d="M12 18h40M26 18v-6h12v6M17 18l3 38h24l3-38M26 26v24M32 26v24M38 26v24"/>',
+moon:'<path d="M44 42a20 20 0 1 1-18-30 16 16 0 0 0 18 30z"/><path d="M50 12v8M46 16h8"/>',
+stall:'<path d="M8 24l6-12h36l6 12z"/><path d="M8 24q6 8 12 0t12 0 12 0 12 0M14 32v24M50 32v24M10 56h44"/>',
+flag:'<path d="M14 8v50M14 12h32l-8 10 8 10H14"/>',
+walker:'<circle cx="22" cy="14" r="6"/><path d="M22 22v20M22 30l-8 8M22 42l-8 14M22 42l8 14M34 32h22M48 24l8 8-8 8"/>',
+sign:'<path d="M14 8h36v24H14zM32 32v26M22 18h20M22 24h12"/>',
+drought:'<circle cx="32" cy="20" r="9"/><path d="M32 4v3M13 20h3M48 20h3M18 6l2 2M46 6l-2 2M6 40h52M6 50h52M20 40l6 10M42 40l-6 10"/>',
+audit:'<path d="M16 8h22l10 10v14M16 8v48h18M24 24h16M24 34h8"/><circle cx="42" cy="44" r="8"/><path d="M48 50l8 8"/>',
+bolt:'<path d="M36 6L16 36h14l-4 22 22-32H34z"/>',
+bowl:'<path d="M8 30h48a24 24 0 0 1-48 0z"/><path d="M22 56h20M22 22q-4-6 0-12M32 22q-4-6 0-12M42 22q-4-6 0-12"/>'
+};
+const M = {eco_01:'bird',eco_02:'salt',eco_03:'mangrove',eco_04:'dam',eco_05:'plum',eco_06:'lake',eco_07:'lagoon',eco_08:'farm',eco_09:'lake',eco_10:'bird',eco_11:'mangrove',eco_12:'bamboo',eco_13:'fossil',eco_14:'lagoon',eco_15:'lily',eco_16:'dam',eco_17:'fruit',eco_18:'fruit',eco_19:'sprout',
+cul_01:'fort',cul_02:'hall',cul_03:'temple',cul_04:'art',cul_05:'museum',cul_06:'museum',cul_07:'blueprint',cul_08:'fort',cul_09:'fireworks',cul_10:'temple',cul_11:'lantern',cul_12:'dept',cul_13:'museum',cul_14:'temple',cul_15:'baseball',cul_16:'hall',cul_17:'mangrove',cul_18:'farm',cul_19:'lantern',
+skl_01:'crane',skl_02:'barrel',skl_03:'trash',skl_04:'moon',skl_05:'stall',skl_06:'flag',skl_07:'walker',skl_08:'sign',skl_09:'drought',skl_10:'audit',
+evt_01:'bird',evt_02:'drought',evt_03:'fireworks',evt_04:'audit',evt_05:'dam',evt_06:'plum',evt_07:'mangrove',evt_08:'plum',evt_09:'bolt',evt_10:'sprout',evt_11:'fireworks',evt_12:'bowl',evt_13:'bird',evt_14:'lily',evt_15:'dam',evt_16:'fort',evt_17:'sprout',evt_18:'mangrove',evt_19:'bowl',evt_20:'fossil',evt_21:'walker'};
+const pic = (id, cls = "") => `<div class="pic ${cls}"><svg viewBox="0 0 64 64" aria-hidden="true">${G[M[id]] || G.plum}</svg></div>`;
+
+// ---- 連線 ----
+let gid = null;
+try { gid = localStorage.getItem("tn_gid"); } catch (e) {}
+if (!gid) {
+  gid = (crypto.randomUUID ? crypto.randomUUID() : Date.now() + Math.random().toString(36).slice(2)).replace(/[^A-Za-z0-9_-]/g, "");
+  try { localStorage.setItem("tn_gid", gid); } catch (e) {}
+}
+async function api(path, body) {
+  const res = await fetch(path, {
+    method: body ? "POST" : "GET",
+    headers: { "Content-Type": "application/json", "X-Game-Id": gid },
+    body: body ? JSON.stringify(body) : undefined
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || "發生錯誤，請再試一次");
+  return data;
+}
+const showErr = m => { $("#err").textContent = m || ""; };
+
+let S = null, sel = null, cover = false;
+const img = (c, cls = "cimg") => `<img class="${cls}" src="/static/cards/${esc(c.id)}.webp" alt="${esc(c.name)}" loading="lazy" draggable="false">`;
+
+const cardHtml = (c, i) => `<button class="card ${c.type}${i === sel ? " sel" : ""}" data-i="${i}" aria-pressed="${i === sel}" aria-label="${esc(c.name)}">${img(c, "")}</button>`;
+
+function render() {
+  const total = 48 - 3 * S.num_players;
+  $("#round").textContent = S.round_num;
+  $("#deck").textContent = S.main_deck_count;
+  $("#fill").style.width = Math.max(0, Math.min(100, S.main_deck_count / total * 100)) + "%";
+
+  const cur = S.players[S.current_player_idx];
+  const pre = sel !== null && !cover && !S.game_over ? cur.hand[sel] : null;
+  const d = pre && pre.type !== "skill" ? pre : null;
+
+  $("#players").innerHTML = S.players.map(p => {
+    const on = p.id === cur.id && !S.game_over, mine = on && d;
+    const delta = k => mine && d[k] ? `<small>→ ${p[k + "_score"] + d[k]}</small>` : "";
+    return `<article class="pl${on ? " on" : ""}" style="--c:${p.color}">
+      <h3><span class="dot"></span>${esc(p.name)}${on ? '<span class="now">行動中</span>' : ""}</h3>
+      <div class="g">生態<div class="bar eco"><i style="width:${Math.max(0, Math.min(20, p.eco_score)) * 5}%"></i></div><div class="val">${p.eco_score}${delta("eco")}</div></div>
+      <div class="g">文化<div class="bar cul"><i style="width:${Math.max(0, Math.min(20, p.cul_score)) * 5}%"></i></div><div class="val">${p.cul_score}${delta("cul")}</div></div>
+      <div class="tot"><span>目前總分 ${p.eco_score + p.cul_score}</span>${p.eco_score < 5
+        ? `<span class="badge bad">✗ 生態還差 ${5 - p.eco_score}</span>` : '<span class="badge ok">✓ 生態達標</span>'}</div></article>`;
+  }).join("");
+
+  const ev = S.current_event, played = S.current_player_idx;
+  $("#event").innerHTML = `<div class="in"><span class="tag">事件卡</span>` + (ev
+    ? `<h3>${esc(ev.name)}</h3>${pic(ev.id, "")}<p>${esc(ev.desc)}</p>`
+    : `<h3>還沒有事件</h3><p>所有人都出完一張牌，就會翻開一張事件卡，影響全場。</p>`) +
+    `<div class="pips">${S.players.map((_, i) => `<i class="${i < played ? "f" : ""}"></i>`).join("")}<span>再 ${S.num_players - played} 人出牌後翻下一張事件</span></div></div>`;
+  $("#log").innerHTML = S.logs.map(l => `<li>${esc(l)}</li>`).join("");
+
+  $("#terrTitle").textContent = `${cur.name.split("（")[0]} 的領地（${cur.territory.length}）`;
+  $("#terr").innerHTML = cur.territory.length
+    ? cur.territory.map(c => `<div class="mini ${c.type}">${img(c, "")}</div>`).join("")
+    : '<p class="empty">還沒蓋任何地景，打出生態卡或文化卡就會放到這裡。</p>';
+
+  const st = sel === null ? [1] : [2, 3];
+  $("#steps").innerHTML = ["① 點一張手牌", "② 看分數變化", "③ 按「出牌」"].map((t, i) => `<div class="${st.includes(i + 1) ? "on" : ""}">${t}</div>`).join("");
+
+  if (S.game_over) {
+    $("#turn").innerHTML = "遊戲結束";
+    $("#hand").innerHTML = ""; $("#steps").innerHTML = "";
+    $("#act").innerHTML = '<button class="go" id="again2">再玩一場</button>';
+    $("#again2").onclick = () => $("#newDlg").showModal();
+    return;
+  }
+  $("#turn").innerHTML = `<span class="dot" style="--c:${cur.color}"></span>輪到 ${esc(cur.name)}`;
+  if (cover) {
+    $("#hand").innerHTML = ""; $("#act").textContent = "請先把畫面交給下一位玩家，再繼續。";
+    return;
+  }
+  $("#hand").innerHTML = cur.hand.map(cardHtml).join("");
+  $("#hand").querySelectorAll(".card").forEach(b => b.onclick = () => { sel = +b.dataset.i; render(); });
+  renderActions(cur);
+}
+
+function renderActions(p) {
+  const box = $("#act"), c = sel === null ? null : p.hand[sel];
+  if (!c) {
+    box.innerHTML = `<svg viewBox="0 0 64 64"><path d="M32 56V10M16 26l16-16 16 16"/></svg><span>從上面 ${p.hand.length} 張手牌挑一張。 <span class="e">藍色是生態</span>、<span class="c">紅色是文化</span>，<span class="s">紫色技能卡</span>可以扣對手的分。</span>`;
+    return;
+  }
+  if (c.type === "skill" && c.target === "single") {
+    box.innerHTML = '<span>選擇目標：</span>' + S.players.filter(x => x.id !== p.id)
+      .map(o => `<button class="go tg" data-t="${o.id}">對 ${esc(o.name)} 使用</button>`).join("");
+    box.querySelectorAll("button").forEach(b => b.onclick = () => play(sel, +b.dataset.t));
+  } else {
+    box.innerHTML = `<button class="go" id="go">打出【${esc(c.name)}】</button>`;
+    $("#go").onclick = () => play(sel, null);
+  }
+}
+
+async function play(idx, target) {
+  showErr("");
+  try { S = await api("/api/play_card", { card_index: idx, target_player_id: target }); }
+  catch (e) { showErr(e.message); return; }
+  sel = null;
+  const a = S.last_animation;
+  if (S.game_over) { cover = false; render(); showOver(); return; }
+  cover = true; render();
+  const tgt = a.target_id !== null && a.target_id !== undefined ? `（目標：${esc(S.players[a.target_id].name)}）` : "";
+  $("#turnBody").innerHTML = `<h2>${esc(S.players[a.player_id].name)} 打出了【${esc(a.card.name)}】${tgt}</h2><div style="max-width:260px;margin:0 auto 14px">${img(a.card)}</div>` +
+    (a.event_triggered ? `<div class="evt"><div class="in"><span class="tag">本輪事件</span><h3>${esc(a.event_triggered.name)}</h3><p>${esc(a.event_triggered.desc)}</p></div></div>` : "");
+  $("#turnOk").textContent = `換 ${S.players[S.current_player_idx].name} 行動`;
+  $("#turnDlg").showModal();
+}
+$("#turnOk").onclick = () => { $("#turnDlg").close(); cover = false; render(); };
+
+function showOver() {
+  const alive = S.ranking.filter(p => !p.eliminated);
+  $("#overTitle").textContent = alive.length ? `${alive[0].name} 獲勝！` : "全體被環保淘汰";
+  $("#rank").innerHTML = S.ranking.map(p =>
+    `<li class="${p.eliminated ? "out" : ""}">${esc(p.name)}：總分 ${p.total_score}（生態 ${p.eco_score}／文化 ${p.cul_score}）${p.eliminated ? "，生態分低於 5 失格" : ""}</li>`).join("");
+  $("#overDlg").showModal();
+}
+
+async function startGame(n) {
+  showErr("");
+  try { S = await api("/api/new_game", { num_players: n }); } catch (e) { showErr(e.message); return; }
+  sel = null; cover = false; render();
+}
+$("#newBtn").onclick = () => $("#newDlg").showModal();
+$("#rulesBtn").onclick = () => $("#rulesDlg").showModal();
+$("#againBtn").onclick = () => { $("#overDlg").close(); $("#newDlg").showModal(); };
+$("#newForm").addEventListener("submit", e => {
+  if (e.submitter && e.submitter.value === "ok") startGame(+new FormData(e.target).get("n"));
+});
+
+// ---- 圖鑑 ----
+let codex = null, tab = "ecology";
+const TABS = { ecology: "生態卡", culture: "文化卡", skill: "技能卡", event: "事件卡" };
+function renderCodex() {
+  $("#tabs").innerHTML = Object.entries(TABS).map(([k, v]) => `<button data-k="${k}" aria-pressed="${k === tab}">${v}</button>`).join("");
+  $("#tabs").querySelectorAll("button").forEach(b => b.onclick = () => { tab = b.dataset.k; renderCodex(); });
+  $("#codexList").className = tab === "event" ? "codex" : "codex cards";
+  $("#codexList").innerHTML = codex[tab].map(c => {
+    if (tab !== "event") return `<div>${img(c)}</div>`;
+    const s = c.type === "ecology" || c.type === "culture" ? `（生態 ${sign(c.eco)}／文化 ${sign(c.cul)}）` : "";
+    return `<div>${pic(c.id)}<span><b class="serif">${esc(c.name)}</b>${s}<br><small>${esc(c.desc)}</small></span></div>`;
+  }).join("");
+}
+$("#codexBtn").onclick = async () => {
+  try { if (!codex) codex = await api("/api/codex"); } catch (e) { showErr(e.message); return; }
+  renderCodex(); $("#codexDlg").showModal();
+};
+$("#codexClose").onclick = () => $("#codexDlg").close();
+
+api("/api/state").then(s => { S = s; render(); if (S.game_over) showOver(); }).catch(e => showErr(e.message));
+</script>
+</body>
+</html>
